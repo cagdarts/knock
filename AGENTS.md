@@ -26,6 +26,7 @@ Repo `cagdarts/knock`, MIT. The README links to `releases/latest/download/Knock.
 2. `./scripts/release.sh` must print `Architectures: x86_64 arm64` and `source=Notarized Developer ID`. It uses the notary profile `prog-player-notary`. Never ask for, type or store its password.
 3. `gh release create vX.Y.Z build/Knock.zip -R cagdarts/knock --target "$(git rev-parse HEAD)" --title "Knock X.Y.Z" --notes-file <notes.md>`
 4. Install it: quit Knock, `rm -rf ~/Applications/Knock.app && ditto -x -k build/Knock.zip ~/Applications/`, open it. Unzipping over the old copy fails: macOS protects installed apps.
+5. cagdasagirtas.com lists the size and the minimum macOS (`app/Components/projects.js` in its repo). Update them when they change.
 
 ## Code
 
