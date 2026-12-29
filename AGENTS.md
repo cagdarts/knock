@@ -52,6 +52,7 @@ Repo `cagdarts/knock`, MIT. The README links to `releases/latest/download/Knock.
 - **Claude app link:** use `claude://code/continue?session=local_…`. `needs-input` only finds sessions with an open permission prompt and otherwise opens the New session page. `claude://resume` imports the session a second time.
 - **The list never takes the keyboard** when it opens by itself. That is why it's a panel: a menu would swallow typing.
 - **Idle cost is about zero:** no polling, no timers while the list is closed.
+- **The working mark turns in steps, not smoothly.** Every frame it moves, macOS redraws the glass, and that cost shows up in WindowServer, not in Knock.
 - **Glass:** the window is larger than the glass and `hasShadow` is off. A tight window shows a square edge around the corners. The top margin stops at the menu bar, so other icons stay clickable.
 - **The desktop apps' own notification files are not touched.** Both apps read them only at launch, and Claude writes its copy back.
 

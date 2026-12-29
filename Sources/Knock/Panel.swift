@@ -233,7 +233,8 @@ private struct RowView: View {
     }
 }
 
-/// A turning arc. Core Animation turns it, so it costs the app nothing, also while the list is closed.
+/// A turning arc. Core Animation turns it, so it costs the app nothing. It moves in 12 steps:
+/// a smooth turn makes macOS redraw the glass on every frame, about 10% of a core.
 private struct Spinner: NSViewRepresentable {
     func makeNSView(context: Context) -> NSView { SpinnerView() }
     func updateNSView(_ view: NSView, context: Context) {}
@@ -263,8 +264,9 @@ private final class SpinnerView: NSView {
     override func viewDidMoveToWindow() {
         super.viewDidMoveToWindow()
         guard window != nil, !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion else { return }
-        let turn = CABasicAnimation(keyPath: "transform.rotation.z")
-        turn.byValue = -2 * Double.pi
+        let turn = CAKeyframeAnimation(keyPath: "transform.rotation.z")
+        turn.values = (0..<12).map { -2 * Double.pi * Double($0) / 12 }
+        turn.calculationMode = .discrete
         turn.duration = 1.1
         turn.repeatCount = .infinity
         turn.isRemovedOnCompletion = false
