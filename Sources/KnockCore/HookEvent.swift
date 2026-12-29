@@ -40,7 +40,8 @@ public struct HookEvent {
     func string(_ key: String) -> String? { json[key] as? String }
     var toolName: String { string("tool_name") ?? "" }
     var toolInput: [String: Any] { json["tool_input"] as? [String: Any] ?? [:] }
-    var hasBackgroundWork: Bool { !((json["background_tasks"] as? [Any]) ?? []).isEmpty }
+    /// What is still running when a turn ends: commands, subagents, monitors.
+    var backgroundTasks: [[String: Any]] { json["background_tasks"] as? [[String: Any]] ?? [] }
 
     /// The same call has the same key in PermissionRequest and PostToolUse. Answers are added to
     /// a question's input afterwards, so questions and plans go by tool name alone.

@@ -5,8 +5,8 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-VERSION="1.0.1"
-BUILD_NUMBER="8"
+VERSION="1.0.2"
+BUILD_NUMBER="9"
 APP="build/Knock.app"
 
 if [[ -n "${UNIVERSAL:-}" ]]; then

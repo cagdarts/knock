@@ -31,6 +31,8 @@ public struct SessionStore {
         var started: Date
         var asks: [Ask] = []
         var ended: (detail: String, isBlocked: Bool, since: Date)?
+        /// The turn is over, but work it left running goes on.
+        var background: (detail: String, since: Date)?
     }
 
     static let noticeKey = "notice"
@@ -59,6 +61,7 @@ public struct SessionStore {
             session.started = date
             session.asks = []
             session.ended = nil
+            session.background = nil
         case "PermissionRequest", "PreToolUse":
             // PreToolUse is only registered for the tools that ask you something.
             guard event.name == "PermissionRequest" || HookEvent.questionTools.contains(event.toolName) else { return }
@@ -77,8 +80,10 @@ public struct SessionStore {
             session.asks.removeAll { $0.key == event.callKey || $0.key == Self.noticeKey }
         case "Stop":
             session.asks = []
-            // With background work left, the session goes on by itself.
-            session.ended = event.hasBackgroundWork ? nil : { ($0.detail, $0.isBlocked, date) }(Phrase.end(event))
+            // With background work left, the session goes on by itself. A question still needs you.
+            let end = Phrase.end(event)
+            session.background = Phrase.background(event).map { ($0, date) }
+            session.ended = session.background == nil || end.isBlocked ? (end.detail, end.isBlocked, date) : nil
         case "StopFailure":
             session.asks = []
             session.ended = (Phrase.failure(event), true, date)
@@ -105,6 +110,13 @@ public struct SessionStore {
                     // Went on without a new prompt, for example when background work came back.
                     guard record.status == .busy, record.changed > ended.since + 1 else { continue }
                     session.ended = nil
+                    session.background = nil
+                    session.started = record.changed
+                    sessions[id] = session
+                } else if let background = session.background {
+                    // Idle is normal here. Busy again: the work came back and a new turn started.
+                    guard record.status == .busy, record.changed > background.since + 1 else { continue }
+                    session.background = nil
                     session.started = record.changed
                     sessions[id] = session
                 } else if session.asks.isEmpty, record.status == .idle, record.changed > session.started + 1 {
@@ -138,7 +150,10 @@ public struct SessionStore {
     /// You are on your way to this session, so it no longer needs to call you.
     /// One that is still running moves down to the working ones.
     public mutating func open(_ id: String) {
-        if sessions[id]?.ended != nil { sessions[id] = nil } else { sessions[id]?.asks = [] }
+        guard let session = sessions[id] else { return }
+        if session.ended != nil, session.background == nil { return sessions[id] = nil }
+        sessions[id]?.ended = nil
+        sessions[id]?.asks = []
     }
 
     /// You do not need to see that this one is done.
@@ -159,6 +174,8 @@ public struct SessionStore {
             } else if let ended = session.ended {
                 guard ended.isBlocked || now.timeIntervalSince(ended.since) < Self.finishedLifetime else { return nil }
                 line = (ended.isBlocked ? .blocked : .done, ended.detail, ended.since)
+            } else if let background = session.background {
+                line = (.working, background.detail, session.started)
             } else {
                 line = (.working, name == nil ? "Working" : "Working · " + project, session.started)
             }

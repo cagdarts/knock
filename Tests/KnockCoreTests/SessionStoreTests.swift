@@ -56,7 +56,23 @@ final class SessionStoreTests: XCTestCase {
         let asks = rows([event("Stop", ["last_assistant_message": "Hazır.\n\nİkisi de olur. Hangisini yapayım?"])]).first
         XCTAssertEqual(asks?.detail, "Asking · Hangisini yapayım?")
         XCTAssertEqual(asks?.state, .blocked)
-        XCTAssertEqual(rows([event("Stop", ["last_assistant_message": "Bekliyorum", "background_tasks": [["id": "1"]]])]).map(\.state), [.working])
+    }
+
+    func testBackgroundWorkKeepsASessionWorking() {
+        let build: [String: Any] = ["id": "1", "type": "shell", "status": "running", "description": "Build the app", "command": "make"]
+        func stop(_ message: String, _ tasks: [[String: Any]]) -> HookEvent { event("Stop", ["last_assistant_message": message, "background_tasks": tasks]) }
+        XCTAssertEqual(rows([stop("Bekliyorum", [build])]).map(\.detail), ["In background · Build the app"])
+        XCTAssertEqual(rows([stop("Bekliyorum", [build])]).map(\.state), [.working])
+        XCTAssertEqual(rows([stop("Bekliyorum", [build, build, build])]).map(\.detail), ["In background · 3 tasks"])
+        XCTAssertEqual(rows([stop("Bekliyorum", [["id": "1"]])]).map(\.detail), ["In background"])
+        XCTAssertEqual(rows([stop("Bekliyorum", [build]), stop("Hazır", [])]).map(\.detail), ["Done · Hazır"])
+        XCTAssertEqual(rows([stop("Bekliyorum", [build]), event("UserPromptSubmit")]).map(\.detail), ["Working"])
+
+        var store = SessionStore()
+        store.apply(stop("Hangisini kurayım?", [build]), at: t0)
+        XCTAssertEqual(store.rows(now: t0).map(\.state), [.blocked], "a question needs you, whatever is running")
+        store.open("claude:s1")
+        XCTAssertEqual(store.rows(now: t0).map(\.detail), ["In background · Build the app"])
     }
 
     func testReplyStartsWorkAndEndClears() {

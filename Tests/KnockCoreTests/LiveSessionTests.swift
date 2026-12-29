@@ -31,8 +31,8 @@ final class LiveSessionTests: XCTestCase {
 
     private func live() -> [LiveSession] { LiveSession.claude(home: home) { $0 != 99 } }
 
-    private func event(_ name: String, _ id: String) -> HookEvent {
-        HookEvent(file: Data("claude\tclaude-desktop\tlocal_\(id)\t\t\t\t\n{\"hook_event_name\":\"\(name)\",\"session_id\":\"\(id)\",\"cwd\":\"/Users/me/garden\"}".utf8))!
+    private func event(_ name: String, _ id: String, more: String = "") -> HookEvent {
+        HookEvent(file: Data("claude\tclaude-desktop\tlocal_\(id)\t\t\t\t\n{\"hook_event_name\":\"\(name)\",\"session_id\":\"\(id)\",\"cwd\":\"/Users/me/garden\"\(more)}".utf8))!
     }
 
     func testLaunchBringsInWhatWasThere() throws {
@@ -82,6 +82,28 @@ final class LiveSessionTests: XCTestCase {
         try record("a", "idle", at: 30)
         store.sync(claude: live())
         XCTAssertTrue(store.rows(now: t0).isEmpty)
+    }
+
+    func testBackgroundWorkIsNotAnInterruption() throws {
+        var store = SessionStore()
+        store.apply(event("UserPromptSubmit", "a"), at: t0)
+        store.apply(event("Stop", "a", more: #","background_tasks":[{"id":"1","description":"Build"}]"#), at: t0 + 30)
+        for (status, offset) in [("busy", 5.0), ("idle", 31), ("idle", 90)] {
+            try record("a", status, at: offset)
+            store.sync(claude: live())
+            XCTAssertEqual(store.rows(now: t0).map(\.detail), ["In background · Build"], "\(status) \(offset)")
+        }
+        try record("a", "busy", at: 120)
+        store.sync(claude: live())
+        XCTAssertEqual(store.rows(now: t0).map(\.detail), ["Working · garden"], "the work came back")
+        XCTAssertEqual(store.rows(now: t0).map(\.since), [t0 + 120])
+        try record("a", "idle", at: 130)
+        store.sync(claude: live())
+        XCTAssertTrue(store.rows(now: t0).isEmpty, "and now you interrupted it")
+
+        store.apply(event("Stop", "a", more: #","background_tasks":[{"id":"1"}]"#), at: t0 + 200)
+        store.sync(claude: [])
+        XCTAssertTrue(store.rows(now: t0).isEmpty, "the session was closed")
     }
 
     func testFinishedStaysUntilItWorksAgain() throws {

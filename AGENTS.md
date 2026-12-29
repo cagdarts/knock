@@ -53,6 +53,7 @@ Repo `cagdarts/knock`, MIT. The README links to `releases/latest/download/Knock.
 - **The list never takes the keyboard** when it opens by itself. That is why it's a panel: a menu would swallow typing.
 - **Idle cost is about zero:** no polling, no timers while the list is closed.
 - **The working mark turns in steps, not smoothly.** Every frame it moves, macOS redraws the glass, and that cost shows up in WindowServer, not in Knock.
+- **Background work keeps a session in the list.** When a turn ends with `background_tasks`, the agent's own record says idle. That is not an interruption: the row stays yellow until the work comes back, unless the turn ended with a question.
 - **Glass:** the window is larger than the glass and `hasShadow` is off. A tight window shows a square edge around the corners. The top margin stops at the menu bar, so other icons stay clickable.
 - **The desktop apps' own notification files are not touched.** Both apps read them only at launch, and Claude writes its copy back.
 

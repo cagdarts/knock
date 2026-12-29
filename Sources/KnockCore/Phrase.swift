@@ -47,6 +47,15 @@ public enum Phrase {
         return (lines.first.map { "Done · " + clip($0) } ?? "Done", false)
     }
 
+    /// Nil when the turn left nothing running.
+    static func background(_ event: HookEvent) -> String? {
+        let tasks = event.backgroundTasks
+        guard let first = tasks.first else { return nil }
+        if tasks.count > 1 { return "In background · \(tasks.count) tasks" }
+        let text = [first["description"], first["command"], first["name"]].lazy.compactMap { $0 as? String }.map(clip).first { !$0.isEmpty }
+        return text.map { "In background · " + $0 } ?? "In background"
+    }
+
     static func failure(_ event: HookEvent) -> String {
         "Failed · " + clip(firstLine(event.string("last_assistant_message") ?? event.string("error") ?? ""))
     }
