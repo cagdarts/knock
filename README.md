@@ -39,7 +39,7 @@ All versions are on the [Releases page](https://github.com/cagdarts/knock/releas
 
 - **Orange dot:** the session is blocked on you: a permission, a question, a plan to review or an error. **Green dot:** it's done. **Yellow spinner:** it's working, or something it started is still running in the background.
 - **Point at a finished session** and click the × to take it off the list.
-- **The icon** counts the sessions that are waiting for you or done. It turns orange when one is blocked, and dims when there are none.
+- **The icon** counts the sessions that are waiting for you or done. It turns yellow, with a spinner inside, while something is working, and orange when a session is blocked. It dims when there are none.
 - **Click** the icon to open the list. **Right click** it for the settings.
 - **Mute in Terminal** turns the muting of the original terminal notifications on and off.
 - **Mute Claude App…** and **Mute ChatGPT App…** open the page in System Settings where you turn those off. The apps read their own switches only when they start, so Knock can't do it for you.

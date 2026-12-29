@@ -14,8 +14,10 @@ public struct LiveSession {
     let changed: Date
     let prompted: Date?
     let place: Place
-    /// Finished, and not opened in the desktop app since.
-    let isUnread: Bool
+    private let host: String
+    private let home: URL
+    /// Finished, and not opened in the desktop app since. Reads a file of about 1 MB, so ask only at launch.
+    var isUnread: Bool { status == .idle && Self.isUnread(host: host, finished: changed, home: home) }
 
     /// - isAlive: a crashed session leaves its file behind.
     public static func claude(home: URL = FileManager.default.homeDirectoryForCurrentUser,
@@ -44,7 +46,8 @@ public struct LiveSession {
         prompted = Self.date(json["promptedAt"])
         place = Place(agent: .claude, sessionID: id, entrypoint: entrypoint, hostSession: host,
                       termProgram: "", bundleID: "", itermSession: "", tty: "")
-        isUnread = status == .idle && Self.isUnread(host: host, finished: changed, home: home)
+        self.host = host
+        self.home = home
     }
 
     private static func isUnread(host: String, finished: Date, home: URL) -> Bool {

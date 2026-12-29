@@ -236,18 +236,19 @@ private struct RowView: View {
 /// A turning arc. Core Animation turns it, so it costs the app nothing. It moves in 12 steps:
 /// a smooth turn makes macOS redraw the glass on every frame, about 10% of a core.
 private struct Spinner: NSViewRepresentable {
-    func makeNSView(context: Context) -> NSView { SpinnerView() }
+    func makeNSView(context: Context) -> NSView { SpinnerView(width: 2) }
     func updateNSView(_ view: NSView, context: Context) {}
 }
 
-private final class SpinnerView: NSView {
+final class SpinnerView: NSView {
+    var color = NSColor.knockWorking { didSet { needsDisplay = true } }
     private let arc = CAShapeLayer()
 
-    init() {
+    init(width: CGFloat) {
         super.init(frame: .zero)
         wantsLayer = true
         arc.fillColor = nil
-        arc.lineWidth = 2
+        arc.lineWidth = width
         arc.lineCap = .round
         arc.strokeEnd = 0.7
         layer?.addSublayer(arc)
@@ -274,14 +275,18 @@ private final class SpinnerView: NSView {
     }
 
     override var wantsUpdateLayer: Bool { true }
-    override func updateLayer() { arc.strokeColor = NSColor.knockWorking.cgColor }
+    override func updateLayer() { arc.strokeColor = color.cgColor }
+    /// Clicks are for what is under it.
+    override func hitTest(_ point: NSPoint) -> NSView? { nil }
 }
 
 extension NSColor {
-    /// Something is blocked on you. The only color the menu bar icon takes.
+    /// Something is blocked on you. In the menu bar icon it wins over the yellow of working.
     static let knock = pair(dark: (1, 0.55, 0.16), light: (0.85, 0.40, 0))
     static let knockDone = pair(dark: (0.22, 0.82, 0.40), light: (0.13, 0.62, 0.27))
     static let knockWorking = pair(dark: (1, 0.84, 0.10), light: (0.80, 0.62, 0))
+    /// The spinner in a filled icon.
+    static let knockOnFill = pair(dark: (0, 0, 0), light: (1, 1, 1))
 
     private static func pair(dark: (CGFloat, CGFloat, CGFloat), light: (CGFloat, CGFloat, CGFloat)) -> NSColor {
         NSColor(name: nil) { appearance in

@@ -40,6 +40,7 @@ Repo `cagdarts/knock`, MIT. The README links to `releases/latest/download/Knock.
 | `KnockCore/SessionStore.swift` | Events and records in, rows out. Pure |
 | `KnockCore/Place.swift`, `Knock/Opener.swift` | Where a session lives, and how to open it |
 | `Knock/Inbox.swift` | Watches the events folder |
+| `Knock/Records.swift` | Watches Claude's session records while something works |
 | `Knock/Quiet.swift` | Mutes the original notifications while Knock runs |
 | `Knock/Panel.swift`, `AppDelegate.swift` | The list, the icon and the settings menu |
 
@@ -51,7 +52,7 @@ Repo `cagdarts/knock`, MIT. The README links to `releases/latest/download/Knock.
 - **Settings files:** key order, permissions and symlinks are kept, and disconnecting puts back what was there. A file that isn't valid JSON is left alone.
 - **Claude app link:** use `claude://code/continue?session=local_…`. `needs-input` only finds sessions with an open permission prompt and otherwise opens the New session page. `claude://resume` imports the session a second time.
 - **The list never takes the keyboard** when it opens by itself. That is why it's a panel: a menu would swallow typing.
-- **Idle cost is about zero:** no polling, no timers while the list is closed.
+- **Idle cost is about zero:** no polling, no timers while the list is closed. The session records are watched only while a session works (`Records.swift`), or an interrupted turn would leave the icon yellow.
 - **The working mark turns in steps, not smoothly.** Every frame it moves, macOS redraws the glass, and that cost shows up in WindowServer, not in Knock.
 - **Background work keeps a session in the list.** When a turn ends with `background_tasks`, the agent's own record says idle. That is not an interruption: the row stays yellow until the work comes back, unless the turn ended with a question.
 - **Glass:** the window is larger than the glass and `hasShadow` is off. A tight window shows a square edge around the corners. The top margin stops at the menu bar, so other icons stay clickable.
@@ -63,7 +64,7 @@ Repo `cagdarts/knock`, MIT. The README links to `releases/latest/download/Knock.
 - Very simple: one list, one settings menu, no windows, no empty state.
 - The list opens by itself when a hook arrives. Working sessions are listed too, but don't open it.
 - The original notifications are muted by default while Knock runs, with a switch in the menu.
-- Orange: blocked on the user. Green: done. Yellow, turning: working. The menu bar icon only ever turns orange.
+- Orange: blocked on the user. Green: done. Yellow, turning: working. The menu bar icon has the spinner inside the bubble while something works. The bubble is then yellow, or orange when a session is blocked.
 
 ## Conventions
 

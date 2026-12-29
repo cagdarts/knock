@@ -5,9 +5,14 @@ import ServiceManagement
 final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
     private let menu = NSMenu()
+    private let spinner = SpinnerView(width: 1.3)
     private let model = PanelModel()
     private lazy var panel = Panel(model: model, anchor: item.button)
     private var inbox: Inbox?
+    private lazy var records = Records { [weak self] in
+        self?.sync()
+        self?.refresh()
+    }
     private var store = SessionStore(dismissed: UserDefaults.standard.dictionary(forKey: "dismissed") as? [String: Date] ?? [:])
 
     func applicationDidFinishLaunching(_ notification: Notification) {
@@ -17,6 +22,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         item.button?.target = self
         item.button?.action = #selector(clickIcon)
         item.button?.sendAction(on: [.leftMouseUp, .rightMouseUp])
+        item.button?.addSubview(spinner)
+        item.button?.postsFrameChangedNotifications = true
+        NotificationCenter.default.addObserver(self, selector: #selector(placeSpinner), name: NSView.frameDidChangeNotification, object: item.button)
         model.open = { [weak self] in self?.open($0) }
         model.dismiss = { [weak self] in self?.dismiss($0) }
         model.settings = { [weak self] in self?.showMenu() }
@@ -83,19 +91,33 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         model.rows = rows
         let waiting = rows.filter { $0.state != .working }.count
         let isBlocked = rows.contains { $0.state == .blocked }
+        let isWorking = rows.contains { $0.state == .working }
         inbox?.setBlocked(isBlocked)
+        if !Demo.isOn { records.watch(isWorking) }
         if panel.isVisible { rows.isEmpty ? panel.close() : panel.place() }
 
         guard let button = item.button else { return }
         let symbol = NSImage(systemSymbolName: waiting == 0 ? "bubble.left" : "bubble.left.fill", accessibilityDescription: nil)
-        button.image = isBlocked ? symbol?.withSymbolConfiguration(.init(paletteColors: [.knock])) : symbol
-        button.image?.isTemplate = !isBlocked
+        let color: NSColor? = isBlocked ? .knock : isWorking ? .knockWorking : nil
+        button.image = color.map { symbol?.withSymbolConfiguration(.init(paletteColors: [$0])) } ?? symbol
+        button.image?.isTemplate = color == nil
         button.imagePosition = waiting == 0 ? .imageOnly : .imageLeading
         button.appearsDisabled = rows.isEmpty
         var attributes: [NSAttributedString.Key: Any] = [.font: NSFont.monospacedDigitSystemFont(ofSize: NSFont.systemFontSize, weight: .medium)]
         if isBlocked { attributes[.foregroundColor] = NSColor.knock }
         button.attributedTitle = NSAttributedString(string: waiting == 0 ? "" : " \(waiting)", attributes: attributes)
         button.setAccessibilityLabel("Knock, \(waiting) waiting, \(rows.count - waiting) working")
+        spinner.isHidden = !isWorking
+        spinner.color = waiting == 0 ? .knockWorking : .knockOnFill
+        placeSpinner()
+    }
+
+    /// In the middle of the bubble, which sits a little above the middle of its image because of the tail.
+    @objc private func placeSpinner() {
+        guard let button = item.button, let cell = button.cell as? NSButtonCell else { return }
+        let image = cell.imageRect(forBounds: button.bounds), size: CGFloat = 6
+        let y = button.isFlipped ? image.minY + image.height * 0.42 : image.maxY - image.height * 0.42
+        spinner.frame = NSRect(x: image.midX - size / 2, y: y - size / 2, width: size, height: size)
     }
 
     // MARK: Icon and settings
