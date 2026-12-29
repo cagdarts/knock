@@ -21,7 +21,7 @@
 
 - **Nothing waits unseen.** Run several sessions at once and Knock tells you which one needs a permission, asks a question or has finished.
 - **One click to the right place.** Click a row and that session opens, in the Claude app, the ChatGPT app, iTerm or Terminal.
-- **It knocks, it doesn't barge in.** The list opens by itself, never takes your keyboard, and leaves after 8 seconds.
+- **It knocks, it doesn't barge in.** The icon shows that a session needs you, and nothing opens on its own. If you want more, let the list open by itself: it never takes your keyboard and leaves after 8 seconds.
 - **One voice instead of many.** While Knock runs, the terminal notifications of Claude Code and Codex are muted. They come back when you quit.
 - **Private.** No network connections, no accounts, no analytics.
 
@@ -43,6 +43,7 @@ All versions are on the [Releases page](https://github.com/cagdarts/knock/releas
 - **Click** the icon to open the list. **Right click** it for the settings.
 - **Mute in Terminal** turns the muting of the original terminal notifications on and off.
 - **Mute Claude App…** and **Mute ChatGPT App…** open the page in System Settings where you turn those off. The apps read their own switches only when they start, so Knock can't do it for you.
+- **Open List Automatically** shows the list for 8 seconds when a session needs you or is done. It's off until you turn it on.
 - **Open at Login.**
 
 ## How it works

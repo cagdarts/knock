@@ -52,6 +52,7 @@ Repo `cagdarts/knock`, MIT. The README links to `releases/latest/download/Knock.
 - **Settings files:** key order, permissions and symlinks are kept, and disconnecting puts back what was there. A file that isn't valid JSON is left alone.
 - **Claude app link:** use `claude://code/continue?session=local_…`. `needs-input` only finds sessions with an open permission prompt and otherwise opens the New session page. `claude://resume` imports the session a second time.
 - **The list never takes the keyboard** when it opens by itself. That is why it's a panel: a menu would swallow typing.
+- **A hidden icon still gets its list in the top right corner.** Menu bar managers hide an icon by pushing it far off to the left, and the list must not follow it there.
 - **Idle cost is about zero:** no polling, no timers while the list is closed. The session records are watched only while a session works (`Records.swift`), or an interrupted turn would leave the icon yellow.
 - **The working mark turns in steps, not smoothly.** Every frame it moves, macOS redraws the glass, and that cost shows up in WindowServer, not in Knock.
 - **Background work keeps a session in the list.** When a turn ends with `background_tasks`, the agent's own record says idle. That is not an interruption: the row stays yellow until the work comes back, unless the turn ended with a question.
@@ -62,7 +63,7 @@ Repo `cagdarts/knock`, MIT. The README links to `releases/latest/download/Knock.
 
 - UI, README and site copy are English. The user chats in Turkish.
 - Very simple: one list, one settings menu, no windows, no empty state.
-- The list opens by itself when a hook arrives. Working sessions are listed too, but don't open it.
+- The list doesn't open by itself unless **Open List Automatically** is on in the menu (off by default). When it's on, working sessions are listed too, but don't open it.
 - The original notifications are muted by default while Knock runs, with a switch in the menu.
 - Orange: blocked on the user. Green: done. Yellow, turning: working. The menu bar icon has the spinner inside the bubble while something works. The bubble is then yellow, or orange when a session is blocked.
 

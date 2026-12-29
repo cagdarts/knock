@@ -106,13 +106,15 @@ final class Panel: NSPanel {
                width: frame.width - Self.margin.left - Self.margin.right, height: frame.height - Self.margin.top - Self.margin.bottom)
     }
 
-    /// Under the icon, inside the screen.
+    /// Under the icon, inside the screen. Without an icon in sight, in the top right corner.
     func place() {
         host.layoutSubtreeIfNeeded()
         let size = NSSize(width: Self.width, height: host.fittingSize.height)
-        guard let screen = anchor?.window?.screen ?? NSScreen.main else { return }
+        // Menu bar managers hide an icon by pushing it far to the left, off its menu bar.
+        let shown = anchor?.window.flatMap { $0.screen.map(\.frame.maxY) == $0.frame.maxY ? $0 : nil }
+        guard let screen = shown?.screen ?? NSScreen.main else { return }
         let area = screen.visibleFrame
-        let icon = anchor?.window?.frame ?? NSRect(x: area.maxX, y: area.maxY, width: 0, height: 0)
+        let icon = shown?.frame ?? NSRect(x: area.maxX, y: area.maxY, width: 0, height: 0)
         let x = min(max(icon.midX - size.width / 2, area.minX + 8), area.maxX - size.width - 8)
         var origin = NSPoint(x: x, y: min(icon.minY, area.maxY) - 6 - size.height)
         if Demo.backdrop != nil, let area = NSScreen.screens.max(by: { $0.backingScaleFactor < $1.backingScaleFactor })?.visibleFrame {

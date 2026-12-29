@@ -62,7 +62,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         sync()
         refresh()
         // A session that starts working is no reason to call you.
-        if model.rows.contains(where: { $0.state != .working && (before[$0.id]?.since != $0.since || before[$0.id]?.state != $0.state) }) {
+        if opensByItself, model.rows.contains(where: { $0.state != .working && (before[$0.id]?.since != $0.since || before[$0.id]?.state != $0.state) }) {
             panel.knock()
         }
     }
@@ -151,6 +151,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             add("Mute \(agent.appName) App…", #selector(openAppNotifications)).representedObject = agent
         }
         menu.addItem(.separator())
+        add("Open List Automatically", #selector(toggleOpensByItself)).state = opensByItself ? .on : .off
         add("Open at Login", #selector(toggleLogin)).state = SMAppService.mainApp.status == .enabled ? .on : .off
         menu.addItem(.separator())
         let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String
@@ -181,6 +182,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             show(error)
         }
     }
+
+    /// Off unless you turn it on: until then only the icon tells that a session waits.
+    private var opensByItself: Bool {
+        get { UserDefaults.standard.bool(forKey: "opensByItself") }
+        set { UserDefaults.standard.set(newValue, forKey: "opensByItself") }
+    }
+
+    @objc private func toggleOpensByItself() { opensByItself.toggle() }
 
     @objc private func toggleMute() { Quiet.isOn.toggle() }
 
