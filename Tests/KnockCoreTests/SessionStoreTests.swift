@@ -75,6 +75,15 @@ final class SessionStoreTests: XCTestCase {
         XCTAssertEqual(store.rows(now: t0).map(\.detail), ["In background · Build the app"])
     }
 
+    func testListeningToAnArtifactIsNoWork() {
+        let build: [String: Any] = ["id": "1", "type": "shell", "status": "running", "description": "Build the app", "command": "make"]
+        let listener: [String: Any] = ["id": "2", "type": "monitor", "status": "running", "description": "live updates for artifact https://claude.ai/code/artifact/1"]
+        func stop(_ tasks: [[String: Any]]) -> HookEvent { event("Stop", ["last_assistant_message": "Hazır", "background_tasks": tasks]) }
+        XCTAssertEqual(rows([stop([listener])]).map(\.detail), ["Done · Hazır"])
+        XCTAssertEqual(rows([stop([listener])]).map(\.state), rows([stop([])]).map(\.state))
+        XCTAssertEqual(rows([stop([listener, build])]).map(\.detail), ["In background · Build the app"])
+    }
+
     func testReplyStartsWorkAndEndClears() {
         XCTAssertEqual(rows([event("Stop"), event("UserPromptSubmit")]).map(\.detail), ["Working"])
         for name in ["SessionEnd", "Interrupt"] {

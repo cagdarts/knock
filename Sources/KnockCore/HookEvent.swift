@@ -41,7 +41,13 @@ public struct HookEvent {
     var toolName: String { string("tool_name") ?? "" }
     var toolInput: [String: Any] { json["tool_input"] as? [String: Any] ?? [:] }
     /// What is still running when a turn ends: commands, subagents, monitors.
-    var backgroundTasks: [[String: Any]] { json["background_tasks"] as? [[String: Any]] ?? [] }
+    /// What the turn left running. Claude also lists the listener it keeps on an artifact it published:
+    /// that only waits for comments, for as long as the session is open, so it is no work.
+    var backgroundTasks: [[String: Any]] {
+        (json["background_tasks"] as? [[String: Any]] ?? []).filter {
+            ($0["description"] as? String)?.hasPrefix("live updates for artifact") != true
+        }
+    }
 
     /// The same call has the same key in PermissionRequest and PostToolUse. Answers are added to
     /// a question's input afterwards, so questions and plans go by tool name alone.
